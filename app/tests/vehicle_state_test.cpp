@@ -101,3 +101,138 @@ TEST(VehicleStateTest, SetBatteryRejectsOutOfRange)
     EXPECT_EQ(state.batteryPercent(), initialPercentage);
 
 }
+
+TEST(VehicleStateTest, SetGearToDriveWhenStopped)
+{
+    //Arrange
+    VehicleState state;
+    Gear gear_d = Gear::D;
+
+    //Assert
+    EXPECT_TRUE(state.setGear(gear_d));
+    EXPECT_EQ(state.gear(), gear_d);
+}
+
+TEST(VehicleStateTest, SetGearToReverseWhenStopped)
+{
+    //Arrange
+    VehicleState state;
+    Gear gear_r = Gear::R;
+
+    //Assert
+    EXPECT_TRUE(state.setGear(gear_r));
+    EXPECT_EQ(state.gear(), gear_r);
+}
+
+TEST(VehicleStateTest, SetGearRejectsParkWhileMoving)
+{
+    //Arrange
+    VehicleState state;
+    int movingSpeed = 30;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(movingSpeed));
+    Gear gear_p = Gear::P;
+
+    //Assert
+    EXPECT_FALSE(state.setGear(gear_p));
+    EXPECT_EQ(state.gear(), Gear::D);
+}
+
+TEST(VehicleStateTest, SetGearRejectsReverseWhileMoving)
+{
+    //Arrange
+    VehicleState state;
+    int movingSpeed = 30;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(movingSpeed));
+    Gear gear_r = Gear::R;
+
+    //Assert
+    EXPECT_FALSE(state.setGear(gear_r));
+    EXPECT_EQ(state.gear(), Gear::D);
+}
+
+
+TEST(VehicleStateTest, SetGearAllowsParkAtThreshold)
+{
+    //Arrange
+    VehicleState state;
+    int thresholdSpeed = 5;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(thresholdSpeed));
+    Gear gear_p = Gear::P;
+
+    //Assert
+    EXPECT_TRUE(state.setGear(gear_p));
+    EXPECT_EQ(state.gear(), gear_p);
+}
+
+TEST(VehicleStateTest, SetGearAllowsReverseAtThreshold)
+{
+    //Arrange
+    VehicleState state;
+    int thresholdSpeed = 5;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(thresholdSpeed));
+    Gear gear_r = Gear::R;
+
+    //Assert
+    EXPECT_TRUE(state.setGear(gear_r));
+    EXPECT_EQ(state.gear(), gear_r);
+}
+
+TEST(VehicleStateTest, SetGearRejectsParkJustAboveThreshold)
+{
+    //Arrange
+    VehicleState state;
+    int aboveThresholdSpeed = 6;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(aboveThresholdSpeed));
+    Gear gear_p = Gear::P;
+
+    //Assert
+    EXPECT_FALSE(state.setGear(gear_p));
+    EXPECT_EQ(state.gear(), Gear::D);
+}
+
+TEST(VehicleStateTest, SetGearRejectsReverseJustAboveThreshold)
+{
+    //Arrange
+    VehicleState state;
+    int aboveThresholdSpeed = 6;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(aboveThresholdSpeed));
+    Gear gear_r = Gear::R;
+
+    //Assert
+    EXPECT_FALSE(state.setGear(gear_r));
+    EXPECT_EQ(state.gear(), Gear::D);
+}
+
+TEST(VehicleStateTest, SetGearAllowsNeutralWhileMoving)
+{
+    //Arrange
+    VehicleState state;
+    int movingSpeed = 30;
+    ASSERT_TRUE(state.setGear(Gear::D));
+    ASSERT_TRUE(state.setSpeed(movingSpeed));
+    Gear gear_n = Gear::N;
+
+    //Assert
+    EXPECT_TRUE(state.setGear(gear_n));
+    EXPECT_EQ(state.gear(), gear_n);
+}
+
+TEST(VehicleStateTest, SetGearAllowsDriveWhileMoving)
+{
+    //Arrange
+    VehicleState state;
+    int movingSpeed = 30;
+    ASSERT_TRUE(state.setGear(Gear::N));
+    ASSERT_TRUE(state.setSpeed(movingSpeed));
+    Gear gear_d = Gear::D;
+
+    //Assert
+    EXPECT_TRUE(state.setGear(gear_d));
+    EXPECT_EQ(state.gear(), gear_d);
+}

@@ -32,3 +32,13 @@ bool VehicleState::setSpeed(int kph)
 int VehicleState::speedKph() const{
     return speedKph_;
 }
+
+bool VehicleState::setGear(Gear gear){
+    if((gear==Gear::P || gear==Gear::R)
+    && speedKph_>kMaxParkReverseSpeedKph)
+    {
+        return false;
+    }
+    gear_ = gear;
+    return true;
+}
