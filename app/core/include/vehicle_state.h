@@ -16,7 +16,9 @@ class VehicleState{
 
     private:
     static constexpr int kMaxSpeedKph = 250;
+    static constexpr int kMinSpeedKph = 0;
     static constexpr int kMaxBatteryPercent = 100;
+    static constexpr int kMinBatteryPercent = 0;
     int speedKph_ = 0;
     Gear gear_ = Gear::P;
     int batteryPercent_ = 80;
