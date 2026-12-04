@@ -1,5 +1,8 @@
 #include <gtest/gtest.h> 
 #include "vehicle_state.h"
+#include <functional>
+#include <vector>
+
 
 TEST(Smoke, BuildRuns)
 {
@@ -235,4 +238,107 @@ TEST(VehicleStateTest, SetGearAllowsDriveWhileMoving)
     //Assert
     EXPECT_TRUE(state.setGear(gear_d));
     EXPECT_EQ(state.gear(), gear_d);
+}
+
+TEST(VehicleStateTest, NotifiesListenerOnSpeedChange)
+{
+    //Arrange
+    VehicleState state;
+    std::vector<Field> record;
+    state.addListener([&record](Field f) {record.push_back(f);});
+    int settingSpeed = 30;
+
+    //Act
+    EXPECT_TRUE(state.setSpeed(settingSpeed));
+
+    //Assert
+    EXPECT_EQ(record,(std::vector<Field> {Field::Speed}));
+} 
+
+TEST(VehicleStateTest, NotifiesCorrectFieldForEachSetter)
+{
+    //Arrange
+    VehicleState state;
+    std::vector<Field> record;
+    state.addListener([&record](Field f) {record.push_back(f);});
+    int settingSpeed = 30;
+    int settingBattery = 50;
+    Gear settingGear = Gear::D;
+
+    //Act
+    EXPECT_TRUE(state.setSpeed(settingSpeed));
+    EXPECT_TRUE(state.setBattery(settingBattery));
+    EXPECT_TRUE(state.setGear(settingGear));
+
+    //Assert
+    EXPECT_EQ(record, (std::vector<Field> {Field::Speed, Field::Battery, Field::Gear}));
+}
+
+TEST(VehicleStateTest, DoesNotNotifyWhenValueUnchanged)
+{
+    //Arrange
+    VehicleState state;
+    std::vector<Field> record;
+    state.addListener([&record](Field f) {record.push_back(f);});
+    int settingSpeed = 30;
+    int sameSpeed = 30;
+
+    //Act
+    EXPECT_TRUE(state.setSpeed(settingSpeed));
+    EXPECT_TRUE(state.setSpeed(sameSpeed));
+
+    //Assert
+    EXPECT_EQ(record, (std::vector<Field> {Field::Speed}));
+}
+
+TEST(VehicleStateTest, DoesNotNotifyOnRejectedSet)
+{
+    //Arrange
+    VehicleState state;
+    std::vector<Field> record;
+    state.addListener([&record](Field f) {record.push_back(f);});
+    int initialSpeed = 30;
+    int settingSpeed = -1;
+
+    //Act
+    EXPECT_TRUE(state.setSpeed(initialSpeed));
+    EXPECT_FALSE(state.setSpeed(settingSpeed));
+
+    //Assert
+    EXPECT_EQ(record, (std::vector<Field> {Field::Speed}));
+}
+
+TEST(VehicleStateTest, NotifiesAllListeners)
+{
+    //Arrange
+    VehicleState state;
+    std::vector<Field> record;
+    std::vector<Field> record_2;
+    state.addListener([&record](Field f) {record.push_back(f);});
+    state.addListener([&record_2](Field f) {record_2.push_back(f);});
+    int initialSpeed = 30;
+
+    //Act
+    EXPECT_TRUE(state.setSpeed(initialSpeed));
+
+    //Assert
+    EXPECT_EQ(record, (std::vector<Field> {Field::Speed}));
+    EXPECT_EQ(record_2, (std::vector<Field> {Field::Speed}));
+}
+
+TEST(VehicleStateTest, SetGearSameGearAboveThresholdIsNoOp)
+{
+    //Arrange
+    VehicleState state;
+    std::vector<Field> record;
+    state.addListener([&record](Field f) {record.push_back(f);});
+    ASSERT_TRUE(state.setGear(Gear::R));
+    ASSERT_TRUE(state.setSpeed(30));
+
+    //Act
+    ASSERT_TRUE(state.setGear(Gear::R));
+
+    //Assert
+    EXPECT_EQ(state.gear(), Gear::R);
+    EXPECT_EQ(record, (std::vector<Field> {Field::Gear, Field::Speed}));
 }
