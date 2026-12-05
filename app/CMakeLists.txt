@@ -1,5 +1,6 @@
 add_library(app_core
     core/src/vehicle_state.cpp
+    core/src/signal_receiver.cpp
 )
 target_include_directories(app_core PUBLIC core/include)
 
