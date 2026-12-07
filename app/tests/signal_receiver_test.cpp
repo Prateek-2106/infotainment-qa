@@ -192,4 +192,16 @@ TEST(SignalReceiverTest, IgnoresUnknownId)
     EXPECT_EQ(state.gear(), Gear::D);
 }
 
+TEST(SignalReceiverTest, RejectsGearByteJustAboveMax)
+{
+    //Arrange
+    VehicleState state;
+    SignalReceiver receiver(state);
+    CanFrame frame = makeFrame(0x101, {4});
 
+    ASSERT_TRUE(state.setGear(Gear::N));
+
+    //Assert
+    EXPECT_EQ(receiver.handle(frame), FrameResult::InvalidValue);
+    EXPECT_EQ(state.gear(), Gear::N);
+}
