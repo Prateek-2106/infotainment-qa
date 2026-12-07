@@ -10,6 +10,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(app_core_tests
     vehicle_state_test.cpp
+    signal_receiver_test.cpp
 )
 target_link_libraries(app_core_tests PRIVATE app_core GTest::gtest_main GTest::gmock)
 
